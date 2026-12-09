@@ -4,3 +4,5 @@ build/
 *-backups/
 fp-info-cache
 _autosave-*
+.history/
+__pycache__/
