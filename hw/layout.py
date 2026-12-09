@@ -15,12 +15,12 @@ PLACE = {
     "J1": (104.5, 135.0, 270),     # footprint has its own Edge.Cuts notch at +4.5 mm -> on x = 100
     "F1": (112.0, 110.0, 0),
     "R7": (112.0, 114.5, 0),
-    "R8": (112.0, 117.0, 0),
+    "R8": (112.0, 118.5, 0),
     "C4": (119.5, 112.0, 0),
     # Analog chain, left to right: jumper, series R, coupling C, bias/clamp, comparator.
-    "JP1": (115.0, 135.0, 90),     # pad 1 (tip) towards J1 T, pad 3 (ring) towards J1 R
-    "R6": (119.0, 135.0, 0),
-    "C1": (123.5, 135.0, 0),
+    "JP1": (116.5, 135.0, 90),     # pad 1 (tip) towards J1 T, pad 3 (ring) towards J1 R
+    "R6": (120.5, 135.0, 0),
+    "C1": (124.5, 135.0, 0),
     "R3": (128.0, 138.5, 90),
     "D1": (128.0, 143.5, 0),
     "R1": (131.0, 125.0, 90),
@@ -29,7 +29,7 @@ PLACE = {
     "U1": (138.0, 134.0, 0),
     "R4": (138.0, 140.0, 0),
     "R5": (145.0, 128.0, 90),
-    "C3": (143.5, 132.5, 90),      # next to U1 pin 8
+    "C3": (144.5, 132.5, 90),      # next to U1 pin 8
     # Nano top right, USB to the right edge for programming.
     "A1": (153.8, 125.0, 90),
     "J3": (188.0, 131.0, 0),

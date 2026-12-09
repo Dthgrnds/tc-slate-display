@@ -1,0 +1,50 @@
+** Drc report for tc_slate.kicad_pcb **
+** Created on 2026-12-09T11:22:25 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 8 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 132.8000 mm): Segment of J1 on Edge.Cuts
+    @(98.2000 mm, 132.0000 mm): Segment of J1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 132.8000 mm): Segment of J1 on Edge.Cuts
+    @(100.0000 mm, 130.5000 mm): Segment of J1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 132.8000 mm): Segment of J1 on Edge.Cuts
+    @(100.0000 mm, 132.0000 mm): Segment of J1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 137.2000 mm): Segment of J1 on Edge.Cuts
+    @(100.0000 mm, 138.0000 mm): Segment of J1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 137.2000 mm): Segment of J1 on Edge.Cuts
+    @(100.0000 mm, 139.5000 mm): Segment of J1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 137.2000 mm): Segment of J1 on Edge.Cuts
+    @(101.2000 mm, 139.5000 mm): Segment of J1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(195.0000 mm, 153.0000 mm): Segment on Edge.Cuts
+    @(185.4200 mm, 113.4400 mm): Segment of A1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(195.0000 mm, 153.0000 mm): Segment on Edge.Cuts
+    @(195.8400 mm, 121.3200 mm): Segment of A1 on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

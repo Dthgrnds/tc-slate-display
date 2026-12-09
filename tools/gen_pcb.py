@@ -31,15 +31,21 @@ NETLIST = ROOT / "build" / "tc_slate.net"     # exported from the schematic, che
 RULES = {"min_clearance": 0.2, "min_copper_edge_clearance": 0.3, "min_track_width": 0.2,
          "min_via_diameter": 0.6, "min_via_annular_width": 0.13, "min_through_hole_diameter": 0.3,
          "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25, "min_silk_clearance": 0.0}
-NETCLASS = {"name": "Default", "clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3,
-            "priority": 2147483647}
+NETCLASSES = [
+    {"name": "Default", "clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3,
+     "priority": 2147483647},
+    # The LED matrices can draw about 1 A on +5V.
+    {"name": "Power", "clearance": 0.2, "track_width": 0.6, "via_diameter": 0.8, "via_drill": 0.4, "priority": 0},
+]
+NETCLASS_PATTERNS = [{"netclass": "Power", "pattern": n} for n in ("VBUS", "+5V", "GND")]
 
 
 def write_project_rules():
     pro = json.loads(PRO.read_text()) if PRO.exists() else {}
     pro.setdefault("meta", {"filename": PRO.name, "version": 3})
     pro.setdefault("board", {}).setdefault("design_settings", {}).setdefault("rules", {}).update(RULES)
-    pro.setdefault("net_settings", {})["classes"] = [NETCLASS]
+    pro.setdefault("net_settings", {})["classes"] = NETCLASSES
+    pro["net_settings"]["netclass_patterns"] = NETCLASS_PATTERNS
     PRO.write_text(json.dumps(pro, indent=2) + "\n")
 
 
@@ -115,7 +121,7 @@ def zone(board, net, layer, prio):
     z.SetAssignedPriority(prio)
     z.SetLocalClearance(mm(0.3))
     z.SetMinThickness(mm(0.25))
-    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THT_THERMAL)   # solid for SMD (reflowed), spokes for THT (hand soldered)
     z.SetThermalReliefGap(mm(0.3))
     z.SetThermalReliefSpokeWidth(mm(0.4))
     ol = z.Outline()
@@ -137,12 +143,6 @@ def main():
     ds.m_ViasMinSize = mm(RULES["min_via_diameter"])
     ds.m_MinThroughDrill = mm(RULES["min_through_hole_diameter"])
     ds.m_CopperEdgeClearance = mm(RULES["min_copper_edge_clearance"])
-    ns = ds.m_NetSettings
-    dflt = ns.GetDefaultNetclass()
-    dflt.SetClearance(mm(0.2))
-    dflt.SetTrackWidth(mm(0.25))
-    dflt.SetViaDiameter(mm(0.6))
-    dflt.SetViaDrill(mm(0.3))
 
     write_project_rules()
     pad_net = netlist_pads()
@@ -168,6 +168,8 @@ def main():
         fp.SetReference(ref)
         fp.SetValue(value)
         fp.Value().SetVisible(False)
+        if ref.startswith("H"):                    # mounting holes need no label
+            fp.Reference().SetVisible(False)
         fp.SetPath(pcbnew.KIID_PATH(f"/{uid('sym', ref, 1)}"))
         x, y, rot = layout.PLACE[ref]
         board.Add(fp)

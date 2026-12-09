@@ -8,13 +8,14 @@ TC-1:an synkas trådlöst från en masterbox. Slaten genererar ingen egen tidkod
 - Fungerande koncept finns: Arduino Nano + komparatorsteg + 2 st MAX7219 LED-matriser.
 - Firmware: `firmware/tc_display/` kompilerar (arduino-cli, `arduino:avr:nano:cpu=atmega328old`). Avkodaren ligger i `ltc_decoder.h` och testas på datorn med `firmware/test/ltc_test.cpp` (24/25/29,97DF/30 fps, jitter, ±10 % hastighet, brus). Inte testad på hårdvara.
 - Kretskort v1: schemat finns (`hw/tc_slate.kicad_sch`), ERC 0 avvikelser, nätlistan kontrollerad mot `hw/design.py` (`hw/netlist.md`).
-- Nästa steg: välja LCSC-nummer (JLC basic parts) och fylla i fältet LCSC i `hw/design.py`. Därefter ritar användaren kortkonturen och gör layouten i KiCad.
+- Layout v1 (förslag): placerad och routad av Claude på användarens begäran (2026-12-09), eftersom KiCad är för komplext för användaren. Kortet är 95 × 55 mm, ett antaget mått. DRC: 0 fel, 0 oanslutna, 0 avvikelser mot schemat, bara silkscreen-varningar för J1 och A1 (förväntade). Granskningsunderlag i `review/`, för en vän som granskar.
+- Nästa steg: granskning, sedan riktig kortkontur och placering av kontakterna från slaten, LCSC-nummer (JLC basic parts), Gerber/BOM/CPL.
 - atopile användes inte: CLI:t (0.15.x) är nedlagt och kräver inloggning för att välja komponenter (beslut 2026-12-09).
 
 ## Arbetsfördelning
 - Claude Code: schema (genererat från `hw/design.py`), komponentval mot JLC/LCSC, nätlisteexport, DRC/ERC via `kicad-cli`, Gerber/BOM/CPL, firmware (`arduino-cli`).
-- Användaren: kortkontur (Fusion → DXF), placering och banor i KiCad, granskning, beställning.
-- Claude Code ska INTE placera komponenter eller dra banor automatiskt om användaren inte uttryckligen ber om det.
+- Användaren: mått och kontaktplacering från slaten, granskning (med hjälp av en vän), beställning.
+- Placering och routning: användaren bad 2026-12-09 Claude göra dem (`hw/layout.py` och Freerouting). Ändra placeringen i layout.py, inte i KiCad, eftersom kortfilen genereras om.
 
 ## Regler för Claude Code i det här projektet
 - Exportera nätlistan efter varje schemaändring och redovisa den stift för stift i en tabell. ERC räcker inte som kontroll.
@@ -34,6 +35,14 @@ TC-1:an synkas trådlöst från en masterbox. Slaten genererar ingen egen tidkod
   `kicad-cli sch export netlist --format kicadsexpr -o build/tc_slate.net hw/tc_slate.kicad_sch`
   `python3 tools/check_netlist.py` (jämför mot design.py, skriver tabellen `hw/netlist.md`)
 - kicad-cli: `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli` (KiCad 10.0.8). `hw/sym-lib-table` och `hw/fp-lib-table` pekar på KiCads standardbibliotek.
+
+## Arbetsflöde för kortet
+KiCads Python: `PY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3`
+1. Schemat och nätlistan enligt ovan (`build/tc_slate.net` måste vara aktuell).
+2. `$PY tools/gen_pcb.py`: bygger `hw/tc_slate.kicad_pcb` från design.py och layout.py (kontur, GND-plan på båda lagren, regler i `.kicad_pro`, nätklass Power 0,6 mm för VBUS/+5V/GND). Skriver över routningen.
+3. `$PY tools/route_pcb.py`: Freerouting 2.6.0 (`~/.local/share/freerouting/freerouting-2.6.0.jar`, Java från `brew openjdk`), headless och med analys avstängd.
+4. `kicad-cli pcb drc --severity-all --schematic-parity --refill-zones -o build/drc.rpt hw/tc_slate.kicad_pcb`
+- Plan: SMD-pads ansluts helt till GND-planet, hålmonterade pads med termiska ekrar.
 
 ## Kretskort v1 – bärarkort
 
@@ -111,6 +120,8 @@ Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DO
 - 3,5 mm-jack Same Sky (CUI) SJ1-3523N: 1 = sleeve, 2 = tip, 3 = ring. Footprintens pads heter S/T/R.
 
 ## Osäkerheter
+- Kortets mått (95 × 55 mm) och var kontakterna sitter är antagna, inte tagna från slaten.
+- Nanons USB sticker ut cirka 1 mm över högerkanten, med avsikt för programmering.
 - Footprints för J1 (SJ1-3523N), RV1 (Alps RK09K-typ, 9 mm), C4 (radiell 8 mm, 3,5 mm delning) och J2 (GCT USB4125) förutsätter de delarna. Köps andra delar måste footprinten bytas.
 - Det är oklart om JLC Economic kan montera J2 (SMD-kontakt med skärmben i hål). Annars löder användaren den.
 - Pinouten för Nano-footprinten (KiCad Module:Arduino_Nano) är inte kontrollerad mot ett datablad.
