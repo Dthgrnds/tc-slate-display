@@ -1,0 +1,105 @@
+# TC-slate-display – projektsammanfattning
+
+## Mål
+En display på en filmslate som visar SMPTE-tidkod (LTC) från en Deity TC-1 som sitter på slaten och är ansluten med kabel.
+TC-1:an synkas trådlöst från en masterbox. Slaten genererar ingen egen tidkod. Den läser bara av och visar den.
+
+## Status
+- Fungerande koncept finns: Arduino Nano + komparatorsteg + 2 st MAX7219 LED-matriser.
+- Firmware finns: `firmware/tc_display/tc_display.ino`. Den har varken kompilerats eller testats.
+- Nästa steg: kretskort v1 (bärarkort), där schemat skrivs i atopile, layouten görs för hand i KiCad och korten beställs från JLCPCB.
+
+## Arbetsfördelning
+- Claude Code: atopile-schema, komponentval mot JLC/LCSC, nätlisteexport, DRC/ERC via `kicad-cli`, Gerber/BOM/CPL, firmware (`arduino-cli`).
+- Användaren: kortkontur (Fusion → DXF), placering och banor i KiCad, granskning, beställning.
+- Claude Code ska INTE placera komponenter eller dra banor automatiskt om användaren inte uttryckligen ber om det.
+
+## Regler för Claude Code i det här projektet
+- Exportera nätlistan efter varje schemaändring och redovisa den stift för stift i en tabell. ERC räcker inte som kontroll.
+- Kontrollera stiftnumrering mot datablad för varje IC, diod och kontakt (särskilt BAV99, LM393, USB-C och 3,5 mm-jacken).
+- Välj JLC *basic parts* i första hand. Flagga alla *extended parts* med kostnad (cirka 3 USD per unik del).
+- Använd footprint 0805 för passiva SMD-komponenter.
+- Alla SMD-komponenter ska sitta på en sida (Economic PCBA monterar bara en sida).
+- Hålmonterade delar löder användaren själv och ska inte tas med i JLC:s BOM.
+- Arbeta i små steg och committa i git efter varje fungerande steg.
+- Skriv ut osäkerheter. Gissa inte pinouts.
+
+## Kretskort v1 – bärarkort
+
+### Komponenter
+| Ref | Del | Montering | Anmärkning |
+|---|---|---|---|
+| A1 | Arduino Nano | 2 st 1x15 hylslist, 15,24 mm isär | Modul, löstagbar |
+| J3 | Stiftlist 1x5 till DISP1 | Hål | VCC, GND, DIN, CS, CLK |
+| U1 | LM393, SOIC-8 | JLC | Dubbel komparator, B-delen oanvänd |
+| R1, R2 | 10 kΩ | JLC | Referensdelare |
+| R3 | 100 kΩ | JLC | Bias till CMP_IN |
+| R4 | 2,2 MΩ | JLC | Hysteres (cirka 0,2 V). 10 MΩ om signalen är på mic-nivå |
+| R5 | 10 kΩ | JLC | Pull-up på komparatorns utgång |
+| R6 | 1 kΩ | JLC | Seriemotstånd på TC-ingången |
+| R7, R8 | 5,1 kΩ | JLC | CC1 och CC2 till GND. Krävs för att en USB-C-källa ska ge ström |
+| C1 | 1 µF keramisk X7R | JLC | Opolär, AC-koppling |
+| C2 | 10 µF keramisk | JLC | REF-avkoppling |
+| C3 | 100 nF | JLC | Avkoppling vid U1 pin 8 |
+| C4 | 470 µF elektrolyt, ≥10 V | Hål | Buffert för displayerna |
+| D1 | BAV99 | JLC | ESD-klamp på CMP_IN mot +5V och GND |
+| F1 | PTC-säkring cirka 1,5 A | JLC eller hål | På VBUS |
+| J1 | 3,5 mm TRS-jack | Hål | TC-ingång |
+| JP1 | Lödbygel med 3 block | – | Väljer om J1 tip eller ring går till R6 |
+| J2 | USB-C-honkontakt, bara ström | Hål eller JLC | Ingång för 5 V |
+| RV1 | 10 kΩ linjär potentiometer | Hål | Ljusstyrka |
+| TP1–TP5 | Testpunkter | – | +5V, REF, CMP_IN, LTC_DIG, GND |
+| – | 4 st M3-hål | – | Montering i slaten |
+
+Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DOUT → DISP2 DIN.
+
+### Nätlista (avsedd)
+- **VBUS**: J2 VBUS, F1 sida 1
+- **+5V**: F1 sida 2, A1 5V, U1 pin 8, R1, R5, C3, C4+, D1 övre diod (katod), RV1 ytterben A, J3 VCC, TP1
+- **GND**: J2 GND, R7, R8, J1 sleeve, U1 pin 4, U1 pin 5, U1 pin 6, R2, C2, C3, C4−, D1 undre diod (anod), RV1 ytterben B, A1 GND, J3 GND, TP5
+- **CC1**: J2 CC1, R7
+- **CC2**: J2 CC2, R8
+- **TC_SEL**: JP1 mitt, R6 sida 1
+- **J1_TIP**: J1 tip, JP1 block A
+- **J1_RING**: J1 ring, JP1 block B
+- **TC_SER**: R6 sida 2, C1 sida 1
+- **REF**: R1/R2-mittpunkt, C2, U1 pin 2 (IN−), R3 sida 1, TP2
+- **CMP_IN**: C1 sida 2, R3 sida 2, R4 sida 1, U1 pin 3 (IN+), D1 mittpunkt, TP3
+- **LTC_DIG**: U1 pin 1 (OUT), R4 sida 2, R5 sida 2, A1 D8, TP4
+- **DISP_DIN**: A1 D11, J3 DIN
+- **DISP_CLK**: A1 D13, J3 CLK
+- **DISP_CS**: A1 D10, J3 CS
+- **BRIGHT**: RV1 mittben, A1 A0
+- U1 pin 7 (OUT B): ej ansluten
+
+### Designbeslut
+- D1 sitter efter C1, på noden med bias 2,5 V. Signalen ligger då mellan matningarna och klipps inte.
+- Displayerna matas från +5V-planet, inte via Nanons USB-väg (de kan dra cirka 1 A).
+- JP1 finns för att det är okänt om TC-1 lägger tidkoden på tip eller ring.
+- Hela GND-plan på baksidan. Inga krav på impedansanpassning (LTC ligger på cirka 1–2 kHz).
+
+## Firmware
+- Arduino Nano (ATmega328P, 16 MHz). Clone-kort: processorinställning "ATmega328P (Old Bootloader)".
+- Bibliotek: MD_MAX72XX, hårdvarutyp FC16_HW, 8 moduler (64x8 px).
+- LTC-avkodning: Timer1 med input capture på D8 och prescaler 8 (0,5 µs per tick), flankväxling med ICES1.
+  - Halv bit vid kortare än 680 ticks. Två halva i rad ger 1, en hel ger 0.
+  - Brusgränser: under 300 eller över 1300 ticks nollställer avkodaren.
+  - Sync word ligger i bits[8] = 0xFC och bits[9] = 0xBF (bit 0 = första mottagna biten).
+- Displayen styrs via SPI, så den blockerar inga avbrott. Använd inte WS2812, eftersom den stänger av avbrott och förstör avkodningen.
+- Visar "NO TC" om ingen giltig bildruta har kommit på 500 ms. Drop frame visas med ';'.
+- Ljusstyrka: potentiometer på A0, 0–15.
+
+## Säkerhet och hantering
+- Vid programmering: koppla in powerbanken på J2 innan USB kopplas till A1. Annars försöker A1 driva displayerna via USB.
+- Kontrollera resistansen mellan +5V och GND innan första strömpåslaget.
+
+## Osäkerheter
+- Utnivån och stiftbeläggningen på TC-1:ans 3,5 mm-utgång är inte verifierade.
+- Det är inte verifierat om 2,2 MΩ och LM393 finns som JLC basic parts just nu.
+- Kolumnordningen på FC-16-modulerna är inte verifierad. Om texten blir spegelvänd eller hamnar i fel ordning: byt plats på modulerna.
+- Läsbarheten i direkt solljus är inte testad.
+- Verktygskedjan för atopile är inte testad i det här projektet.
+
+## Framtid (v2)
+- Integrera ATmega328P direkt på kortet. JLC levererar den utan bootloader, så lägg till en ICSP-kontakt med 6 stift och använd "Arduino as ISP".
+- Flytta LED-matriserna och drivkretsarna (MAX7219 eller HT16K33) till framsidan av samma kort.

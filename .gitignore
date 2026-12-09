@@ -1,0 +1,6 @@
+build/
+.DS_Store
+*.lck
+*-backups/
+fp-info-cache
+_autosave-*
