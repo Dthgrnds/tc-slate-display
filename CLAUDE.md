@@ -6,11 +6,13 @@ TC-1:an synkas trådlöst från en masterbox. Slaten genererar ingen egen tidkod
 
 ## Status
 - Fungerande koncept finns: Arduino Nano + komparatorsteg + 2 st MAX7219 LED-matriser.
-- Firmware finns: `firmware/tc_display/tc_display.ino`. Den har varken kompilerats eller testats.
-- Nästa steg: kretskort v1 (bärarkort), där schemat skrivs i atopile, layouten görs för hand i KiCad och korten beställs från JLCPCB.
+- Firmware: `firmware/tc_display/` kompilerar (arduino-cli, `arduino:avr:nano:cpu=atmega328old`). Avkodaren ligger i `ltc_decoder.h` och testas på datorn med `firmware/test/ltc_test.cpp` (24/25/29,97DF/30 fps, jitter, ±10 % hastighet, brus). Inte testad på hårdvara.
+- Kretskort v1: schemat finns (`hw/tc_slate.kicad_sch`), ERC 0 avvikelser, nätlistan kontrollerad mot `hw/design.py` (`hw/netlist.md`).
+- Nästa steg: välja LCSC-nummer (JLC basic parts) och fylla i fältet LCSC i `hw/design.py`. Därefter ritar användaren kortkonturen och gör layouten i KiCad.
+- atopile användes inte: CLI:t (0.15.x) är nedlagt och kräver inloggning för att välja komponenter (beslut 2026-12-09).
 
 ## Arbetsfördelning
-- Claude Code: atopile-schema, komponentval mot JLC/LCSC, nätlisteexport, DRC/ERC via `kicad-cli`, Gerber/BOM/CPL, firmware (`arduino-cli`).
+- Claude Code: schema (genererat från `hw/design.py`), komponentval mot JLC/LCSC, nätlisteexport, DRC/ERC via `kicad-cli`, Gerber/BOM/CPL, firmware (`arduino-cli`).
 - Användaren: kortkontur (Fusion → DXF), placering och banor i KiCad, granskning, beställning.
 - Claude Code ska INTE placera komponenter eller dra banor automatiskt om användaren inte uttryckligen ber om det.
 
@@ -23,6 +25,15 @@ TC-1:an synkas trådlöst från en masterbox. Slaten genererar ingen egen tidkod
 - Hålmonterade delar löder användaren själv och ska inte tas med i JLC:s BOM.
 - Arbeta i små steg och committa i git efter varje fungerande steg.
 - Skriv ut osäkerheter. Gissa inte pinouts.
+
+## Arbetsflöde för schemat
+- `hw/design.py` är källan: delar, footprints, montering (JLC/hand/none) och nätlistan stift för stift.
+- `python3 tools/gen_schematic.py` skriver `hw/tc_slate.kicad_sch`. Ändringar direkt i schemat skrivs över, så ändra i design.py.
+- Kontroll efter varje ändring:
+  `kicad-cli sch erc --severity-all -o build/erc.rpt hw/tc_slate.kicad_sch`
+  `kicad-cli sch export netlist --format kicadsexpr -o build/tc_slate.net hw/tc_slate.kicad_sch`
+  `python3 tools/check_netlist.py` (jämför mot design.py, skriver tabellen `hw/netlist.md`)
+- kicad-cli: `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli` (KiCad 10.0.8). `hw/sym-lib-table` och `hw/fp-lib-table` pekar på KiCads standardbibliotek.
 
 ## Kretskort v1 – bärarkort
 
@@ -46,7 +57,7 @@ TC-1:an synkas trådlöst från en masterbox. Slaten genererar ingen egen tidkod
 | F1 | PTC-säkring cirka 1,5 A | JLC eller hål | På VBUS |
 | J1 | 3,5 mm TRS-jack | Hål | TC-ingång |
 | JP1 | Lödbygel med 3 block | – | Väljer om J1 tip eller ring går till R6 |
-| J2 | USB-C-honkontakt, bara ström | Hål eller JLC | Ingång för 5 V |
+| J2 | USB-C-honkontakt, bara ström | Hål eller JLC | Ingång för 5 V. Footprint GCT USB4125 6P (SMD + skärmben i hål) |
 | RV1 | 10 kΩ linjär potentiometer | Hål | Ljusstyrka |
 | TP1–TP5 | Testpunkter | – | +5V, REF, CMP_IN, LTC_DIG, GND |
 | – | 4 st M3-hål | – | Montering i slaten |
@@ -56,7 +67,7 @@ Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DO
 ### Nätlista (avsedd)
 - **VBUS**: J2 VBUS, F1 sida 1
 - **+5V**: F1 sida 2, A1 5V, U1 pin 8, R1, R5, C3, C4+, D1 övre diod (katod), RV1 ytterben A, J3 VCC, TP1
-- **GND**: J2 GND, R7, R8, J1 sleeve, U1 pin 4, U1 pin 5, U1 pin 6, R2, C2, C3, C4−, D1 undre diod (anod), RV1 ytterben B, A1 GND, J3 GND, TP5
+- **GND**: J2 GND (A12, B12) och skärm SH (GCT-databladet: SHELL = GND), R7, R8, J1 sleeve, U1 pin 4, U1 pin 5, U1 pin 6, R2, C2, C3, C4−, D1 undre diod (anod), RV1 ytterben B, A1 GND (stift 4 och 29), J3 GND, TP5
 - **CC1**: J2 CC1, R7
 - **CC2**: J2 CC2, R8
 - **TC_SEL**: JP1 mitt, R6 sida 1
@@ -93,12 +104,20 @@ Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DO
 - Vid programmering: koppla in powerbanken på J2 innan USB kopplas till A1. Annars försöker A1 driva displayerna via USB.
 - Kontrollera resistansen mellan +5V och GND innan första strömpåslaget.
 
+## Kontrollerade stiftnummer (mot datablad)
+- LM393, TI: 1 = 1OUT, 2 = 1IN−, 3 = 1IN+, 4 = GND, 5 = 2IN+, 6 = 2IN−, 7 = 2OUT, 8 = VCC. Ingångarna fungerar upp till VCC − 1,5 V. Utgången stämmer så länge en ingång (REF = 2,5 V) ligger inom det området.
+- BAV99, onsemi BAV99LT1/D: 1 = anod, 2 = katod, 3 = mittpunkt. KiCads symbol har dolda stiftnamn som är omvända (1 "K", 2 "A"), men ritningen och padnumren stämmer.
+- USB-C GCT USB4125: A5 = CC1, B5 = CC2, A9/B9 = VBUS, A12/B12 = GND.
+- 3,5 mm-jack Same Sky (CUI) SJ1-3523N: 1 = sleeve, 2 = tip, 3 = ring. Footprintens pads heter S/T/R.
+
 ## Osäkerheter
+- Footprints för J1 (SJ1-3523N), RV1 (Alps RK09K-typ, 9 mm), C4 (radiell 8 mm, 3,5 mm delning) och J2 (GCT USB4125) förutsätter de delarna. Köps andra delar måste footprinten bytas.
+- Det är oklart om JLC Economic kan montera J2 (SMD-kontakt med skärmben i hål). Annars löder användaren den.
+- Pinouten för Nano-footprinten (KiCad Module:Arduino_Nano) är inte kontrollerad mot ett datablad.
 - Utnivån och stiftbeläggningen på TC-1:ans 3,5 mm-utgång är inte verifierade.
 - Det är inte verifierat om 2,2 MΩ och LM393 finns som JLC basic parts just nu.
 - Kolumnordningen på FC-16-modulerna är inte verifierad. Om texten blir spegelvänd eller hamnar i fel ordning: byt plats på modulerna.
 - Läsbarheten i direkt solljus är inte testad.
-- Verktygskedjan för atopile är inte testad i det här projektet.
 
 ## Framtid (v2)
 - Integrera ATmega328P direkt på kortet. JLC levererar den utan bootloader, så lägg till en ICSP-kontakt med 6 stift och använd "Arduino as ISP".
