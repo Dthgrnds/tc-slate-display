@@ -21,7 +21,7 @@ C0805 = "Capacitor_SMD:C_0805_2012Metric"
 PARTS = {
     # --- Power in -----------------------------------------------------------------
     "J2":  ("Connector:USB_C_Receptacle_PowerOnly_6P", "USB-C power only",
-            "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal", "JLC?", (40.64, 71.12)),
+            "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal", "JLC", (40.64, 71.12)),
     "F1":  ("Device:Polyfuse", "PTC 1.5A hold", "Fuse:Fuse_1206_3216Metric", "JLC", (86.36, 55.88)),
     "R7":  ("Device:R", "5.1k", R0805, "JLC", (76.2, 88.9)),
     "R8":  ("Device:R", "5.1k", R0805, "JLC", (88.9, 88.9)),
@@ -91,3 +91,22 @@ PWR_FLAGS = {"VBUS": (152.4, 38.1), "GND": (172.72, 38.1)}   # ERC: these nets a
 # Every pin not in NETS gets a no-connect flag. These are intentional (checked by check_netlist.py).
 INTENTIONAL_NC = {("U1", "7")} | {("A1", str(n)) for n in range(1, 31)} - {
     ("A1", p) for net in NETS.values() for r, p in net if r == "A1"}
+
+# LCSC part numbers for the parts JLC assembles (Assembly "JLC"). Checked 2026-12-09 against
+# JLC's part pages and the jlcparts catalogue mirror (basic/extended class, stock).
+# Basic = no extra fee. Preferred = extended with the fee waived in Economic assembly.
+# Extended = about 3 USD setup fee per unique part.
+LCSC = {
+    "R1": "C17414", "R2": "C17414", "R5": "C17414",   # 10k 1% 0805 UNI-ROYAL           Basic
+    "R3": "C149504",                                 # 100k 1% 0805 UNI-ROYAL          Basic
+    "R4": "C26113",                                  # 2.2M 1% 0805 UNI-ROYAL          Preferred
+    "R6": "C17513",                                  # 1k 1% 0805 UNI-ROYAL            Basic
+    "R7": "C27834", "R8": "C27834",                  # 5.1k 1% 0805 UNI-ROYAL          Basic
+    "C1": "C28323",                                  # 1uF 50V X7R 0805 Samsung        Basic
+    "C2": "C15850",                                  # 10uF 25V X5R 0805 Samsung       Basic
+    "C3": "C49678",                                  # 100nF 50V X7R 0805 Yageo        Basic
+    "D1": "C2500",                                   # BAV99,215 Nexperia SOT-23       Basic
+    "U1": "C7955",                                   # LM393DR2G onsemi SOIC-8         Basic
+    "F1": "C883133",                                 # BSMD1206-150-16V, 1.5A hold     Extended
+    "J2": "C3151650",                                # GCT USB4125-GF-A                Extended (low stock)
+}

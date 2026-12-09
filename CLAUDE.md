@@ -9,7 +9,9 @@ TC-1:an synkas trådlöst från en masterbox. Slaten genererar ingen egen tidkod
 - Firmware: `firmware/tc_display/` kompilerar (arduino-cli, `arduino:avr:nano:cpu=atmega328old`). Avkodaren ligger i `ltc_decoder.h` och testas på datorn med `firmware/test/ltc_test.cpp` (24/25/29,97DF/30 fps, jitter, ±10 % hastighet, brus). Inte testad på hårdvara.
 - Kretskort v1: schemat finns (`hw/tc_slate.kicad_sch`), ERC 0 avvikelser, nätlistan kontrollerad mot `hw/design.py` (`hw/netlist.md`).
 - Layout v1 (förslag): placerad och routad av Claude på användarens begäran (2026-12-09), eftersom KiCad är för komplext för användaren. Kortet är 95 × 55 mm, ett antaget mått. DRC: 0 fel, 0 oanslutna, 0 avvikelser mot schemat, bara silkscreen-varningar för J1 och A1 (förväntade). Granskningsunderlag i `review/`, för en vän som granskar.
-- Nästa steg: granskning, sedan riktig kortkontur och placering av kontakterna från slaten, LCSC-nummer (JLC basic parts), Gerber/BOM/CPL.
+- Beställningsfiler: `fab/` (Gerber-zip, BOM, CPL) från `python3 tools/make_jlc.py`, steg för steg i `fab/ORDERING.md`. LCSC-nummer finns i `design.LCSC`. Extended parts: F1 C883133 och J2 C3151650 (GCT USB4125-GF-A, lågt lager), cirka 3 USD styck. R4 C26113 är "Preferred".
+- Användaren tycker att kortets storlek inte spelar roll (de flesta storlekar passar i en slate), så 95 × 55 mm gäller.
+- Nästa steg: användaren testar beställningsflödet hos JLC fram till betalning. Sedan granskning, och därefter en riktig beställning.
 - atopile användes inte: CLI:t (0.15.x) är nedlagt och kräver inloggning för att välja komponenter (beslut 2026-12-09).
 
 ## Arbetsfördelning
@@ -120,7 +122,7 @@ Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DO
 - 3,5 mm-jack Same Sky (CUI) SJ1-3523N: 1 = sleeve, 2 = tip, 3 = ring. Footprintens pads heter S/T/R.
 
 ## Osäkerheter
-- Kortets mått (95 × 55 mm) och var kontakterna sitter är antagna, inte tagna från slaten.
+- Rotationen i CPL-filen är KiCads. JLC:s komponentmodeller kan vara roterade på annat sätt: kontrollera U1, D1 och J2 i JLC:s förhandsvisning.
 - Nanons USB sticker ut cirka 1 mm över högerkanten, med avsikt för programmering.
 - Footprints för J1 (SJ1-3523N), RV1 (Alps RK09K-typ, 9 mm), C4 (radiell 8 mm, 3,5 mm delning) och J2 (GCT USB4125) förutsätter de delarna. Köps andra delar måste footprinten bytas.
 - Det är oklart om JLC Economic kan montera J2 (SMD-kontakt med skärmben i hål). Annars löder användaren den.

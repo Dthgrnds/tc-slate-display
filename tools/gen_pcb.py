@@ -176,7 +176,7 @@ def main():
         fp.SetPosition(pt(x, y))
         fp.SetOrientationDegrees(rot)
         fp.SetField("Assembly", assembly)
-        fp.SetField("LCSC", "")
+        fp.SetField("LCSC", design.LCSC.get(ref, ""))
         for f in fp.GetFields():
             if f.GetName() in ("Assembly", "LCSC"):
                 f.SetVisible(False)

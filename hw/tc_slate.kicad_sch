@@ -4054,7 +4054,7 @@
 				(hide yes)
 			)
 		)
-		(property "Assembly" "JLC?"
+		(property "Assembly" "JLC"
 			(at 40.64 71.12 0)
 			(effects
 				(font
@@ -4063,7 +4063,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C3151650"
 			(at 40.64 71.12 0)
 			(effects
 				(font
@@ -4401,7 +4401,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C883133"
 			(at 86.36 55.88 0)
 			(effects
 				(font
@@ -4613,7 +4613,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C27834"
 			(at 76.2 88.9 0)
 			(effects
 				(font
@@ -4780,7 +4780,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C27834"
 			(at 88.9 88.9 0)
 			(effects
 				(font
@@ -5459,7 +5459,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17513"
 			(at 99.06 139.7 0)
 			(effects
 				(font
@@ -5581,7 +5581,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C28323"
 			(at 116.84 139.7 0)
 			(effects
 				(font
@@ -5703,7 +5703,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17414"
 			(at 137.16 116.84 0)
 			(effects
 				(font
@@ -5870,7 +5870,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17414"
 			(at 137.16 134.62 0)
 			(effects
 				(font
@@ -6037,7 +6037,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C15850"
 			(at 152.4 134.62 0)
 			(effects
 				(font
@@ -6204,7 +6204,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C149504"
 			(at 127 157.48 0)
 			(effects
 				(font
@@ -6324,7 +6324,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2500"
 			(at 137.16 180.34 0)
 			(effects
 				(font
@@ -6561,7 +6561,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C26113"
 			(at 190.5 172.72 0)
 			(effects
 				(font
@@ -6683,7 +6683,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17414"
 			(at 205.74 134.62 0)
 			(effects
 				(font
@@ -6850,7 +6850,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C49678"
 			(at 231.14 205.74 0)
 			(effects
 				(font
@@ -7060,7 +7060,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C7955"
 			(at 180.34 149.86 0)
 			(effects
 				(font
@@ -7205,7 +7205,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C7955"
 			(at 180.34 205.74 0)
 			(effects
 				(font
@@ -7424,7 +7424,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C7955"
 			(at 210.82 205.74 0)
 			(effects
 				(font

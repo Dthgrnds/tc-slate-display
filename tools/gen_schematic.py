@@ -145,7 +145,7 @@ def main():
                 prop("Footprint", fp, X, Y, hide=True),
                 prop("Datasheet", "", X, Y, hide=True),
                 prop("Assembly", assembly, X, Y, hide=True),
-                prop("LCSC", "", X, Y, hide=True),
+                prop("LCSC", design.LCSC.get(ref, ""), X, Y, hide=True),
             ]
             for p in upins:
                 sym.append([S("pin"), p[1], [S("uuid"), uid("pin", ref, p[1])]])
