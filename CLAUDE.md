@@ -10,6 +10,7 @@ TC-1:an synkas trådlöst från en masterbox. Slaten genererar ingen egen tidkod
 - Kretskort v1: schemat finns (`hw/tc_slate.kicad_sch`), ERC 0 avvikelser, nätlistan kontrollerad mot `hw/design.py` (`hw/netlist.md`).
 - Layout v1 (förslag): placerad och routad av Claude på användarens begäran (2026-12-09), eftersom KiCad är för komplext för användaren. Kortet är 95 × 55 mm, ett antaget mått. DRC: 0 fel, 0 oanslutna, 0 avvikelser mot schemat, bara silkscreen-varningar för J1 och A1 (förväntade). Granskningsunderlag i `review/`, för en vän som granskar.
 - Beställningsfiler: `fab/` (Gerber-zip, BOM, CPL) från `python3 tools/make_jlc.py`, steg för steg i `fab/ORDERING.md`. LCSC-nummer finns i `design.LCSC`. Extended parts: F1 C883133 och J2 C3151650 (GCT USB4125-GF-A, lågt lager), cirka 3 USD styck. R4 C26113 är "Preferred".
+- Klappsensor tillagd 2026-12-10 på användarens begäran: Hall-sensor på J4 till D2. Klappen fryser tidkoden, displayen släcks när klappan varit stängd i 5 s och tänds när den öppnas.
 - Användaren tycker att kortets storlek inte spelar roll (de flesta storlekar passar i en slate), så 95 × 55 mm gäller.
 - Nästa steg: användaren testar beställningsflödet hos JLC fram till betalning. Sedan granskning, och därefter en riktig beställning.
 - atopile användes inte: CLI:t (0.15.x) är nedlagt och kräver inloggning för att välja komponenter (beslut 2026-12-09).
@@ -70,6 +71,9 @@ KiCads Python: `PY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.fram
 | JP1 | Lödbygel med 3 block | – | Väljer om J1 tip eller ring går till R6 |
 | J2 | USB-C-honkontakt, bara ström | Hål eller JLC | Ingång för 5 V. Footprint GCT USB4125 6P (SMD + skärmben i hål) |
 | RV1 | 10 kΩ linjär potentiometer | Hål | Ljusstyrka |
+| J4 | Stiftlist 1x3 till klappsensorn | Hål | +5V, GND, OUT. Hall-switch (open drain) på kabel |
+| R9 | 10 kΩ | JLC | Pull-up för Hall-sensorns utgång |
+| R10, C5 | 1 kΩ, 100 nF | JLC | Filter och skydd före D2 (kabeln går ut från kortet) |
 | TP1–TP5 | Testpunkter | – | +5V, REF, CMP_IN, LTC_DIG, GND |
 | – | 4 st M3-hål | – | Montering i slaten |
 
@@ -92,6 +96,8 @@ Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DO
 - **DISP_CLK**: A1 D13, J3 CLK
 - **DISP_CS**: A1 D10, J3 CS
 - **BRIGHT**: RV1 mittben, A1 A0
+- **HALL**: J4 OUT (stift 3), R9 sida 2, R10 sida 1. R9 sida 1 på +5V, J4 stift 1 = +5V, stift 2 = GND, C5 sida 2 = GND
+- **CLAP**: R10 sida 2, C5 sida 1, A1 D2 (pad 5, INT0)
 - U1 pin 7 (OUT B): ej ansluten
 
 ### Designbeslut
@@ -110,6 +116,7 @@ Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DO
 - Displayen styrs via SPI, så den blockerar inga avbrott. Använd inte WS2812, eftersom den stänger av avbrott och förstör avkodningen.
 - Visar "NO TC" om ingen giltig bildruta har kommit på 500 ms. Drop frame visas med ';'.
 - Ljusstyrka: potentiometer på A0, 0–15.
+- Klappa: D2 (INT0) med fallande flank = klappan stängs. Avbrottet sätter `ltcFreezeArmed`, och avkodaren kopierar nästa hela bildruta, vilket är bildrutan då klappen skedde (LTC-ruta N avslutas med sync i slutet av ruta N). Displayen visar den frysta tiden, stängs av (MAX7219 shutdown) efter 5 s stängd, och slås på när D2 varit hög i 50 ms. Utan sensor är D2 hög och displayen alltid på. Testas i `ltc_test.cpp`.
 
 ## Säkerhet och hantering
 - Vid programmering: koppla in powerbanken på J2 innan USB kopplas till A1. Annars försöker A1 driva displayerna via USB.
@@ -131,6 +138,7 @@ Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DO
 - Det är inte verifierat om 2,2 MΩ och LM393 finns som JLC basic parts just nu.
 - Kolumnordningen på FC-16-modulerna är inte verifierad. Om texten blir spegelvänd eller hamnar i fel ordning: byt plats på modulerna.
 - Läsbarheten i direkt solljus är inte testad.
+- Hall-sensorn (unipolär, open drain, 5 V, t.ex. A3144/US5881-typ) och magnetens pol och avstånd är inte testade. Vänd magneten om den inte reagerar.
 
 ## Framtid (v2)
 - Integrera ATmega328P direkt på kortet. JLC levererar den utan bootloader, så lägg till en ICSP-kontakt med 6 stift och använd "Arduino as ISP".

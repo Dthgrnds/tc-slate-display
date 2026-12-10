@@ -40,6 +40,12 @@ NETCLASSES = [
 NETCLASS_PATTERNS = [{"netclass": "Power", "pattern": n} for n in ("VBUS", "+5V", "GND")]
 
 
+# THT pads joined solid to the GND plane instead of with spokes: the display traces
+# run right past J3 pad 2 on B.Cu and leave room for only one spoke (DRC starved_thermal).
+# A small header pin solders fine with a solid joint.
+SOLID_PADS = {("J3", "2")}
+
+
 def write_project_rules():
     pro = json.loads(PRO.read_text()) if PRO.exists() else {}
     pro.setdefault("meta", {"filename": PRO.name, "version": 3})
@@ -186,6 +192,8 @@ def main():
             n = pad_net.get((ref, pad.GetNumber()))
             if n:
                 pad.SetNet(nets[n])
+            if (ref, pad.GetNumber()) in SOLID_PADS:
+                pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
     outline(board)
     zone(board, nets["GND"], pcbnew.B_Cu, 0)

@@ -6,6 +6,7 @@
 //   D13 (SCK)   -> DISP_CLK
 //   D10         -> DISP_CS
 //   A0          <- BRIGHT, potentiometer wiper (0..5 V)
+//   D2  (INT0)  <- CLAP, Hall switch on J4 (open drain, pulled up): LOW = magnet near = clapper closed
 // Display: 2x FC-16 4-in-1 MAX7219 modules in a chain = 8 modules, 64x8 px.
 //
 // Decoding: Timer1 input capture, prescaler 8 -> 0.5 us per tick.
@@ -14,6 +15,13 @@
 //   24 fps: bit 1042 ticks, half bit 521 ticks
 //   30 fps: bit  833 ticks, half bit 417 ticks
 //   Threshold 680 ticks lies between the longest half bit and the shortest whole bit.
+//
+// Clapper:
+//   open                -> display on, live timecode
+//   closes (the clap)   -> timecode of the frame of the clap is frozen on the display
+//   closed for 5 s      -> display off (MAX7219 shutdown, draws almost nothing)
+//   opens again         -> display on, live timecode
+// With no sensor connected the pin stays HIGH, so the display is always on.
 //
 // SPI to the MAX7219 does not disable interrupts, so the decoder keeps running while
 // the display updates. Do not use WS2812/NeoPixel: it disables interrupts.
@@ -27,8 +35,11 @@
 #define MAX_DEVICES     8
 #define PIN_CS          10
 #define PIN_BRIGHT      A0
+#define PIN_CLAP        2               // INT0
 
-const uint32_t NO_TC_TIMEOUT_MS = 500;
+const uint32_t NO_TC_TIMEOUT_MS    = 500;
+const uint32_t OFF_AFTER_CLOSED_MS = 5000;  // display off when the clapper stays closed this long
+const uint32_t OPEN_DEBOUNCE_MS    = 50;    // must read open this long before counting as opened
 
 MD_MAX72XX mx = MD_MAX72XX(HARDWARE_TYPE, PIN_CS, MAX_DEVICES);
 
@@ -40,6 +51,18 @@ ISR(TIMER1_CAPT_vect) {
   uint16_t d = now - lastCapture;       // uint16 wraps correctly
   lastCapture = now;
   ltcOnEdge(d);
+}
+
+// The clap: runs within microseconds of the magnet arriving, so the freeze is frame accurate.
+static volatile bool     clapClosed;
+static volatile uint32_t closedAtMs;
+
+static void onClap() {
+  if (clapClosed) return;               // already closed: ignore chatter
+  clapClosed = true;
+  closedAtMs = millis();
+  ltcFrozenReady = false;
+  ltcFreezeArmed = true;                // the decoder copies the frame of the clap
 }
 
 static void timerSetup() {
@@ -90,17 +113,40 @@ static void updateBrightness() {
 // ---- Main -----------------------------------------------------------------------
 static uint32_t lastFrameMs = 0;
 static bool haveTc = false;
+static bool frozenShown = false;
+static bool displayOff = false;
+
+static void showTime(const uint8_t f[8]) {
+  LtcTime t;
+  ltcDecode(f, t);
+  char txt[16];
+  snprintf(txt, sizeof(txt), "%02u:%02u:%02u%c%02u", t.hh, t.mm, t.ss, t.drop ? ';' : ':', t.ff);
+  drawText(txt);
+}
+
+static void setDisplayOff(bool off) {
+  if (off == displayOff) return;
+  displayOff = off;
+  mx.control(MD_MAX72XX::SHUTDOWN, off ? MD_MAX72XX::ON : MD_MAX72XX::OFF);
+}
 
 void setup() {
+  pinMode(PIN_CLAP, INPUT_PULLUP);      // R9 on the board is the real pull-up
   mx.begin();
   updateBrightness();
   drawText("NO TC");
+  if (digitalRead(PIN_CLAP) == LOW) {   // powered on with the clapper closed: off after 5 s
+    clapClosed = true;
+    closedAtMs = millis();
+  }
+  attachInterrupt(digitalPinToInterrupt(PIN_CLAP), onClap, FALLING);
   timerSetup();
 }
 
 void loop() {
   uint8_t f[8];
-  bool got = false;
+  bool got = false, frozen = false, closed;
+  uint32_t closedAt;
 
   noInterrupts();
   if (ltcFrameReady) {
@@ -108,25 +154,49 @@ void loop() {
     ltcFrameReady = false;
     got = true;
   }
+  uint8_t fz[8];
+  if (ltcFrozenReady) {
+    for (uint8_t i = 0; i < 8; i++) fz[i] = ltcFrozen[i];
+    ltcFrozenReady = false;
+    frozen = true;
+  }
+  closed = clapClosed;
+  closedAt = closedAtMs;
   interrupts();
 
   uint32_t now = millis();
+  LtcTime t;
 
-  if (got) {
-    LtcTime t;
-    // Reject BCD values that cannot be timecode (noise that happened to look like sync).
-    if (ltcDecode(f, t)) {
-      char txt[16];
-      snprintf(txt, sizeof(txt), "%02u:%02u:%02u%c%02u", t.hh, t.mm, t.ss, t.drop ? ';' : ':', t.ff);
-      drawText(txt);
-      lastFrameMs = now;
-      haveTc = true;
-    }
+  // Live timecode. Reject BCD values that cannot be timecode (noise that looked like sync).
+  if (got && ltcDecode(f, t)) {
+    lastFrameMs = now;
+    haveTc = true;
+    if (!closed) showTime(f);
   }
-
   if (haveTc && now - lastFrameMs > NO_TC_TIMEOUT_MS) {
     haveTc = false;
-    drawText("NO TC");
+    if (!frozenShown) drawText("NO TC");
+  }
+
+  // Clapper.
+  static uint32_t lastClosedReadMs = 0;
+  if (digitalRead(PIN_CLAP) == LOW) lastClosedReadMs = now;
+
+  if (closed) {
+    if (frozen) {
+      if (ltcDecode(fz, t)) { showTime(fz); frozenShown = true; }
+      else ltcFreezeArmed = true;       // that frame was bad: take the next one
+    }
+    if (now - closedAt >= OFF_AFTER_CLOSED_MS) setDisplayOff(true);
+    if (now - lastClosedReadMs > OPEN_DEBOUNCE_MS && now - closedAt > OPEN_DEBOUNCE_MS) {
+      noInterrupts();                   // opened again
+      clapClosed = false;
+      ltcFreezeArmed = false;
+      interrupts();
+      frozenShown = false;
+      setDisplayOff(false);
+      if (!haveTc) drawText("NO TC");   // otherwise the next frame redraws within 40 ms
+    }
   }
 
   static uint32_t lastPot = 0;

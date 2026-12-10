@@ -34,6 +34,11 @@ PLACE = {
     "A1": (153.8, 125.0, 90),
     "J3": (188.0, 131.0, 0),
     "RV1": (165.0, 136.0, 0),
+    # Clapper sensor connector and its filter, bottom right below the Nano.
+    "J4": (180.0, 150.0, 90),
+    "R9": (172.0, 150.0, 90),
+    "R10": (156.0, 142.0, 0),
+    "C5": (156.0, 146.0, 0),
     # Test points along the bottom, mounting holes in the corners.
     "TP1": (118.0, 150.0, 0),
     "TP2": (124.0, 150.0, 0),

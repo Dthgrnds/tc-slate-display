@@ -21,6 +21,13 @@ LTC_VOLATILE uint8_t  ltcFrame[8];      // time part of the latest valid frame (
 LTC_VOLATILE bool     ltcFrameReady;
 LTC_VOLATILE uint32_t ltcFrameCount;
 
+// Clapper freeze: set ltcFreezeArmed at the clap. LTC frame N is sent during frame N and
+// completes (sync word) at its end, so the next complete frame is the frame of the clap.
+// It is copied to ltcFrozen and ltcFrozenReady is set.
+LTC_VOLATILE bool     ltcFreezeArmed;
+LTC_VOLATILE uint8_t  ltcFrozen[8];
+LTC_VOLATILE bool     ltcFrozenReady;
+
 static inline void ltcShiftInBit(uint8_t b) {
   // Shift the whole 80-bit buffer one step towards bit 0 and put the new bit at bit 79.
   uint8_t carry = b ? 0x80 : 0x00;
@@ -37,6 +44,11 @@ static inline void ltcShiftInBit(uint8_t b) {
     for (uint8_t i = 0; i < 8; i++) ltcFrame[i] = ltcBits[i];
     ltcFrameReady = true;
     ltcFrameCount++;
+    if (ltcFreezeArmed) {
+      for (uint8_t i = 0; i < 8; i++) ltcFrozen[i] = ltcFrame[i];
+      ltcFreezeArmed = false;
+      ltcFrozenReady = true;
+    }
   }
 }
 

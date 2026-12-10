@@ -13,7 +13,7 @@ TC-1 ──3,5 mm──► J1 ─► JP1 ─► R6, C1 ─► komparator U1 ─�
 USB-C powerbank ─► J2 ─► F1 ─► +5V till allt
 ```
 
-## De fyra delarna i schemat
+## De fem delarna i schemat
 
 **1. Ström (J2, R7, R8, F1, C4)**
 USB-C-kontakten används bara för ström, inte data. R7 och R8 (5,1 kΩ) säger till powerbanken
@@ -38,11 +38,17 @@ Den plockar ut timmar, minuter, sekunder och bildrutor. Om ingen tidkod kommer v
 J3 går till två MAX7219 LED-matriser (färdiga moduler) som sitter i kedja.
 Potentiometern RV1 ställer in ljusstyrkan.
 
+**5. Klappsensor (J4, R9, R10, C5)**
+En Hall-sensor sitter vid klappan och en liten magnet sitter i klappträet. Sensorn kopplas med kabel till J4.
+När klappan stängs drar sensorn D2 låg. Arduinon fryser då tidkoden för just den bildrutan på displayen.
+Om klappan är stängd i 5 sekunder släcks displayen, och den tänds igen när klappan öppnas.
+R9 är pull-up för sensorns utgång. R10 och C5 filtrerar och skyddar ingången, eftersom kabeln går utanför kortet.
+
 TP1–TP5 är testpunkter för oscilloskop eller multimeter: +5V, REF, CMP_IN, LTC_DIG och GND.
 
 ## Vad jag vill ha hjälp att granska
 1. Ser ingången rimlig ut för en linjenivåsignal (värden på R3, R4, C1)?
-2. Saknas något i strömdelen?
+2. Saknas något i strömdelen eller vid klappsensorn?
 3. Ser kortlayouten konstig ut, eller kan den ge problem vid tillverkning?
 
 Allt underlag finns i den här mappen: schemat (`tc_slate_schematic.pdf`), kortet (`tc_slate_pcb_layers.pdf`)

@@ -78,7 +78,38 @@ static void runCase(const char *name, double fps, int fpsInt, bool drop, double 
   printf("%-34s bit=%6.1f ticks  decoded %2d/%d  bad %d  first@%zu  %s\n", name, bitTicks, ok, frames, bad, off, pass ? "PASS" : "FAIL");
 }
 
+// Clap in the middle of frame k: the frozen frame must be frame k (not k-1, the last one decoded).
+static void runFreeze(double fps, int fpsInt, int clapFrame, double clapAt) {
+  ltcFrameCount = 0; ltcHalfPending = false; ltcFrameReady = false; ltcBitCount = 0;
+  ltcFreezeArmed = false; ltcFrozenReady = false;
+  for (auto &x : ltcBits) x = 0;
+  double bitTicks = 2e6 / (fps * 80);
+  std::vector<double> edges;
+  std::vector<size_t> frameStart;
+  int s = 0, f = 0;
+  for (int n = 0; n < 40; n++) {
+    frameStart.push_back(edges.size());
+    encode(frameBits(1, 2, s, f, false, 0), bitTicks, 0.05, edges);
+    if (++f == fpsInt) { f = 0; s++; }
+  }
+  size_t clapEdge = frameStart[clapFrame] + (size_t)((frameStart[clapFrame + 1] - frameStart[clapFrame]) * clapAt);
+  for (size_t i = 0; i < edges.size(); i++) {
+    if (i == clapEdge) ltcFreezeArmed = true;
+    ltcOnEdge((uint16_t)(edges[i] + 0.5));
+  }
+  LtcTime t;
+  bool pass = ltcFrozenReady && ltcDecode((const uint8_t *)ltcFrozen, t) &&
+              t.ss == clapFrame / fpsInt && t.ff == clapFrame % fpsInt;
+  if (!pass) failures++;
+  printf("freeze %2d fps, clap %3.0f%% into frame %2d  got %02u:%02u  %s\n", fpsInt, clapAt * 100, clapFrame,
+         ltcFrozenReady ? t.ss : 99, ltcFrozenReady ? t.ff : 99, pass ? "PASS" : "FAIL");
+}
+
 int main() {
+  runFreeze(25, 25, 20, 0.02);
+  runFreeze(25, 25, 20, 0.97);
+  runFreeze(30, 30, 31, 0.5);
+
   runCase("24 fps", 24, 24, false, 1.0, 0.05, 7);
   runCase("25 fps", 25, 25, false, 1.0, 0.05, 3);
   runCase("29.97 fps drop frame", 29.97, 30, true, 1.0, 0.05, 11);
