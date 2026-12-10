@@ -19,7 +19,7 @@ Arduino Nano + LM393 comparator input stage + 2 × MAX7219 LED matrix modules (F
 
 ## For reviewers: start here
 
-Everything is in [`review/`](review/), no KiCad needed:
+Everything is in [`review/`](review/), no KiCad needed. A short explanation of the circuit in Swedish: [`review/KRETSEN.md`](review/KRETSEN.md).
 
 - [`tc_slate_schematic.pdf`](review/tc_slate_schematic.pdf): the circuit
 - [`tc_slate_pcb_layers.pdf`](review/tc_slate_pcb_layers.pdf): top copper, top silkscreen, bottom copper
