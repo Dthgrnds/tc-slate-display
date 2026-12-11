@@ -38,11 +38,12 @@ Den plockar ut timmar, minuter, sekunder och bildrutor. Om ingen tidkod kommer v
 J3 går till två MAX7219 LED-matriser (färdiga moduler) som sitter i kedja.
 Potentiometern RV1 ställer in ljusstyrkan.
 
-**5. Klappsensor (J4, R9, R10, C5)**
-En Hall-sensor sitter vid klappan och en liten magnet sitter i klappträet. Sensorn kopplas med kabel till J4.
+**5. Klappsensor (U2, R9, C5)**
+U2 är en Hall-sensor som sitter på kortet, mitt på överkanten. En liten magnet sitter i klappträet.
+Slaten byggs så att magneten hamnar framför eller bakom U2 när klappan stängs. U2 reagerar på båda polerna.
 När klappan stängs drar sensorn D2 låg. Arduinon fryser då tidkoden för just den bildrutan på displayen.
 Om klappan är stängd i 5 sekunder släcks displayen, och den tänds igen när klappan öppnas.
-R9 är pull-up för sensorns utgång. R10 och C5 filtrerar och skyddar ingången, eftersom kabeln går utanför kortet.
+R9 är pull-up för sensorns utgång och C5 avkopplar sensorns matning.
 
 TP1–TP5 är testpunkter för oscilloskop eller multimeter: +5V, REF, CMP_IN, LTC_DIG och GND.
 

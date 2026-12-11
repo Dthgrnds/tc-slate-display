@@ -34,11 +34,11 @@ PLACE = {
     "A1": (153.8, 125.0, 90),
     "J3": (188.0, 131.0, 0),
     "RV1": (165.0, 136.0, 0),
-    # Clapper sensor connector and its filter, bottom right below the Nano.
-    "J4": (180.0, 150.0, 90),
-    "R9": (172.0, 150.0, 90),
-    "R10": (156.0, 142.0, 0),
-    "C5": (156.0, 146.0, 0),
+    # Clapper Hall sensor at the top edge, middle (the board edge that faces the clapper stick).
+    # The sensor reacts to a magnet in front of or behind the board, over the U2 mark.
+    "U2": (150.0, 103.5, 180),
+    "C5": (154.0, 104.5, 90),      # VCC bypass next to U2
+    "R9": (157.5, 104.5, 90),      # pull-up on OUT
     # Test points along the bottom, mounting holes in the corners.
     "TP1": (118.0, 150.0, 0),
     "TP2": (124.0, 150.0, 0),

@@ -9,8 +9,8 @@ TC-1:an synkas trådlöst från en masterbox. Slaten genererar ingen egen tidkod
 - Firmware: `firmware/tc_display/` kompilerar (arduino-cli, `arduino:avr:nano:cpu=atmega328old`). Avkodaren ligger i `ltc_decoder.h` och testas på datorn med `firmware/test/ltc_test.cpp` (24/25/29,97DF/30 fps, jitter, ±10 % hastighet, brus). Inte testad på hårdvara.
 - Kretskort v1: schemat finns (`hw/tc_slate.kicad_sch`), ERC 0 avvikelser, nätlistan kontrollerad mot `hw/design.py` (`hw/netlist.md`).
 - Layout v1 (förslag): placerad och routad av Claude på användarens begäran (2026-12-09), eftersom KiCad är för komplext för användaren. Kortet är 95 × 55 mm, ett antaget mått. DRC: 0 fel, 0 oanslutna, 0 avvikelser mot schemat, bara silkscreen-varningar för J1 och A1 (förväntade). Granskningsunderlag i `review/`, för en vän som granskar.
-- Beställningsfiler: `fab/` (Gerber-zip, BOM, CPL) från `python3 tools/make_jlc.py`, steg för steg i `fab/ORDERING.md`. LCSC-nummer finns i `design.LCSC`. Extended parts: F1 C883133 och J2 C3151650 (GCT USB4125-GF-A, lågt lager), cirka 3 USD styck. R4 C26113 är "Preferred".
-- Klappsensor tillagd 2026-12-10 på användarens begäran: Hall-sensor på J4 till D2. Klappen fryser tidkoden, displayen släcks när klappan varit stängd i 5 s och tänds när den öppnas.
+- Beställningsfiler: `fab/` (Gerber-zip, BOM, CPL) från `python3 tools/make_jlc.py`, steg för steg i `fab/ORDERING.md`. LCSC-nummer finns i `design.LCSC`. Extended parts: F1 C883133, J2 C3151650 (GCT USB4125-GF-A, lågt lager) och U2 C2869057 (DRV5033FAQDBZR, cirka 6000 i lager), cirka 3 USD styck. R4 C26113 är "Preferred".
+- Klappsensor tillagd 2026-12-10 på användarens begäran: Hall-sensor på J4 till D2. Ändrat 2026-12-11: sensorn sitter på kortet (U2 DRV5033, JLC monterar), mitt på överkanten. Slaten byggs så att kortet hamnar vid klappträet. Klappen fryser tidkoden, displayen släcks när klappan varit stängd i 5 s och tänds när den öppnas.
 - Användaren tycker att kortets storlek inte spelar roll (de flesta storlekar passar i en slate), så 95 × 55 mm gäller.
 - Nästa steg: användaren testar beställningsflödet hos JLC fram till betalning. Sedan granskning, och därefter en riktig beställning.
 - atopile användes inte: CLI:t (0.15.x) är nedlagt och kräver inloggning för att välja komponenter (beslut 2026-12-09).
@@ -71,9 +71,9 @@ KiCads Python: `PY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.fram
 | JP1 | Lödbygel med 3 block | – | Väljer om J1 tip eller ring går till R6 |
 | J2 | USB-C-honkontakt, bara ström | Hål eller JLC | Ingång för 5 V. Footprint GCT USB4125 6P (SMD + skärmben i hål) |
 | RV1 | 10 kΩ linjär potentiometer | Hål | Ljusstyrka |
-| J4 | Stiftlist 1x3 till klappsensorn | Hål | +5V, GND, OUT. Hall-switch (open drain) på kabel |
-| R9 | 10 kΩ | JLC | Pull-up för Hall-sensorns utgång |
-| R10, C5 | 1 kΩ, 100 nF | JLC | Filter och skydd före D2 (kabeln går ut från kortet) |
+| U2 | DRV5033FAQDBZR, SOT-23 (C2869057) | JLC | Hall-switch för klappan, omnipolär (båda polerna), open drain, kontinuerlig (inte samplad, svarar inom 25 µs). Extended, cirka 3 USD |
+| R9 | 10 kΩ | JLC | Pull-up på U2:s utgång |
+| C5 | 100 nF | JLC | Avkoppling vid U2 VCC (databladet: minst 10 nF) |
 | TP1–TP5 | Testpunkter | – | +5V, REF, CMP_IN, LTC_DIG, GND |
 | – | 4 st M3-hål | – | Montering i slaten |
 
@@ -96,8 +96,7 @@ Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DO
 - **DISP_CLK**: A1 D13, J3 CLK
 - **DISP_CS**: A1 D10, J3 CS
 - **BRIGHT**: RV1 mittben, A1 A0
-- **HALL**: J4 OUT (stift 3), R9 sida 2, R10 sida 1. R9 sida 1 på +5V, J4 stift 1 = +5V, stift 2 = GND, C5 sida 2 = GND
-- **CLAP**: R10 sida 2, C5 sida 1, A1 D2 (pad 5, INT0)
+- **CLAP**: U2 pin 2 (OUT), R9 sida 2, A1 D2 (pad 5, INT0). U2 pin 1 (VCC), R9 sida 1 och C5 på +5V; U2 pin 3 och C5 på GND
 - U1 pin 7 (OUT B): ej ansluten
 
 ### Designbeslut
@@ -126,6 +125,7 @@ Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DO
 - LM393, TI: 1 = 1OUT, 2 = 1IN−, 3 = 1IN+, 4 = GND, 5 = 2IN+, 6 = 2IN−, 7 = 2OUT, 8 = VCC. Ingångarna fungerar upp till VCC − 1,5 V. Utgången stämmer så länge en ingång (REF = 2,5 V) ligger inom det området.
 - BAV99, onsemi BAV99LT1/D: 1 = anod, 2 = katod, 3 = mittpunkt. KiCads symbol har dolda stiftnamn som är omvända (1 "K", 2 "A"), men ritningen och padnumren stämmer.
 - USB-C GCT USB4125: A5 = CC1, B5 = CC2, A9/B9 = VBUS, A12/B12 = GND.
+- DRV5033, TI (SLIS152): SOT-23 1 = VCC, 2 = OUT, 3 = GND. KiCad-symbolen DRV5033FAxDBZ har samma nummer.
 - 3,5 mm-jack Same Sky (CUI) SJ1-3523N: 1 = sleeve, 2 = tip, 3 = ring. Footprintens pads heter S/T/R.
 
 ## Osäkerheter
@@ -138,7 +138,7 @@ Externt: 2 st MAX7219 4-i-1 LED-matriser (FC-16, 32 mm, röda) i kedja, DISP1 DO
 - Det är inte verifierat om 2,2 MΩ och LM393 finns som JLC basic parts just nu.
 - Kolumnordningen på FC-16-modulerna är inte verifierad. Om texten blir spegelvänd eller hamnar i fel ordning: byt plats på modulerna.
 - Läsbarheten i direkt solljus är inte testad.
-- Hall-sensorn (unipolär, open drain, 5 V, t.ex. A3144/US5881-typ) och magnetens pol och avstånd är inte testade. Vänd magneten om den inte reagerar.
+- Klappsensorn är inte testad. U2 känner fält genom kapselns ovansida, alltså vinkelrätt mot kortet: magneten måste hamna framför eller bakom U2, inte ute vid kortkanten. Utlöser vid 3,5 mT typiskt, 6,8 mT som sämst. En 5 × 2 mm N52-magnet ger cirka 6 mT på 10 mm avstånd, så håll avståndet under cirka 8 mm. Fält genom kortet och plast påverkas inte.
 
 ## Framtid (v2)
 - Integrera ATmega328P direkt på kortet. JLC levererar den utan bootloader, så lägg till en ICSP-kontakt med 6 stift och använd "Arduino as ISP".

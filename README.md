@@ -5,7 +5,7 @@ The TC-1 syncs wirelessly from a master box. This board only reads its timecode 
 It does not generate timecode.
 
 Arduino Nano + LM393 comparator input stage + 2 × MAX7219 LED matrix modules (FC-16, 8 × 32 px total).
-A Hall sensor on the clapper freezes the timecode at the clap; the display turns off after the clapper has been closed for 5 s.
+A Hall sensor on the board (top edge, under the clapper stick) freezes the timecode at the clap; the display turns off after the clapper has been closed for 5 s.
 
 ![Top of the board](review/pcb_top_3d.png)
 

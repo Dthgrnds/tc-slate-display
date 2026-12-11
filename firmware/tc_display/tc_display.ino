@@ -6,7 +6,7 @@
 //   D13 (SCK)   -> DISP_CLK
 //   D10         -> DISP_CS
 //   A0          <- BRIGHT, potentiometer wiper (0..5 V)
-//   D2  (INT0)  <- CLAP, Hall switch on J4 (open drain, pulled up): LOW = magnet near = clapper closed
+//   D2  (INT0)  <- CLAP, U2 DRV5033 Hall switch on the board (open drain, R9 pull-up): LOW = magnet near = clapper closed
 // Display: 2x FC-16 4-in-1 MAX7219 modules in a chain = 8 modules, 64x8 px.
 //
 // Decoding: Timer1 input capture, prescaler 8 -> 0.5 us per tick.

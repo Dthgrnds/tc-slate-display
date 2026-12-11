@@ -14,16 +14,17 @@ The pad numbers are what count: pad 1 -> GND, pad 2 -> +5V, pad 3 -> CMP_IN is c
 | +5V | A1 | 27 | +5V | Arduino Nano |
 | +5V | C3 | 1 |  | 100nF |
 | +5V | C4 | 1 |  | 470uF >=10V |
+| +5V | C5 | 1 |  | 100nF |
 | +5V | D1 | 2 | A | BAV99 |
 | +5V | F1 | 2 |  | PTC 1.5A hold |
 | +5V | J3 | 1 | Pin_1 | DISP1 VCC GND DIN CS CLK |
-| +5V | J4 | 1 | Pin_1 | CLAP +5V GND OUT |
 | +5V | R1 | 1 |  | 10k |
 | +5V | RV1 | 1 | 1 | 10k lin |
 | +5V | R5 | 1 |  | 10k |
 | +5V | R9 | 1 |  | 10k |
 | +5V | TP1 | 1 | 1 | +5V |
 | +5V | U1 | 8 | V+ | LM393 |
+| +5V | U2 | 1 | VCC | DRV5033FAQDBZR |
 | GND | A1 | 29 | GND | Arduino Nano |
 | GND | A1 | 4 | GND | Arduino Nano |
 | GND | C2 | 2 |  | 10uF |
@@ -36,7 +37,6 @@ The pad numbers are what count: pad 1 -> GND, pad 2 -> +5V, pad 3 -> CMP_IN is c
 | GND | J2 | B12 | GND | USB-C power only |
 | GND | J2 | SH | SHIELD | USB-C power only |
 | GND | J3 | 2 | Pin_2 | DISP1 VCC GND DIN CS CLK |
-| GND | J4 | 2 | Pin_2 | CLAP +5V GND OUT |
 | GND | RV1 | 3 | 3 | 10k lin |
 | GND | R2 | 2 |  | 10k |
 | GND | R7 | 2 |  | 5.1k |
@@ -45,6 +45,7 @@ The pad numbers are what count: pad 1 -> GND, pad 2 -> +5V, pad 3 -> CMP_IN is c
 | GND | U1 | 4 | V- | LM393 |
 | GND | U1 | 5 | + | LM393 |
 | GND | U1 | 6 | - | LM393 |
+| GND | U2 | 3 | GND | DRV5033FAQDBZR |
 | CC1 | J2 | A5 | CC1 | USB-C power only |
 | CC1 | R7 | 1 |  | 5.1k |
 | CC2 | J2 | B5 | CC2 | USB-C power only |
@@ -82,12 +83,9 @@ The pad numbers are what count: pad 1 -> GND, pad 2 -> +5V, pad 3 -> CMP_IN is c
 | DISP_CS | J3 | 4 | Pin_4 | DISP1 VCC GND DIN CS CLK |
 | BRIGHT | A1 | 19 | A0 | Arduino Nano |
 | BRIGHT | RV1 | 2 | 2 | 10k lin |
-| HALL | J4 | 3 | Pin_3 | CLAP +5V GND OUT |
-| HALL | R9 | 2 |  | 10k |
-| HALL | R10 | 1 |  | 1k |
 | CLAP | A1 | 5 | D2 | Arduino Nano |
-| CLAP | C5 | 1 |  | 100nF |
-| CLAP | R10 | 2 |  | 1k |
+| CLAP | R9 | 2 |  | 10k |
+| CLAP | U2 | 2 | OUT | DRV5033FAQDBZR |
 
 Not connected (intentional): A1.1 (D1/TX), A1.2 (D0/RX), A1.3 (~{RESET}), A1.6 (D3), A1.7 (D4), A1.8 (D5), A1.9 (D6), A1.10 (D7), A1.12 (D9), A1.15 (D12), A1.17 (3V3), A1.18 (AREF), A1.20 (A1), A1.21 (A2), A1.22 (A3), A1.23 (A4), A1.24 (A5), A1.25 (A6), A1.26 (A7), A1.28 (~{RESET}), A1.30 (VIN), U1.7 ()
 

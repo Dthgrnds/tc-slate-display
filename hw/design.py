@@ -6,6 +6,7 @@ footprint pad numbers, checked against the datasheets:
   BAV99 (onsemi BAV99LT1/D): 1=anode, 2=cathode, 3=cathode/anode (middle)
   USB-C 6P (GCT USB4125): A5=CC1 B5=CC2 A9/B9=VBUS A12/B12=GND SHELL=GND
   3.5 mm jack (CUI/Same Sky SJ1-3523N): pads S=sleeve T=tip R=ring
+  DRV5033 SOT-23 (TI SLIS152): 1=VCC 2=OUT 3=GND, senses the field through the package top
   Arduino Nano (KiCad symbol/footprint Module:Arduino_Nano):
     4,29=GND 5=D2 11=D8 13=D10 14=D11 16=D13 19=A0 27=+5V
 
@@ -49,12 +50,12 @@ PARTS = {
             "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical", "hand", (373.38, 116.84)),
     "RV1": ("Device:R_Potentiometer", "10k lin", "Potentiometer_THT:Potentiometer_Alps_RK09K_Single_Vertical",
             "hand", (373.38, 162.56)),
-    # --- Clapper sensor (off-board Hall switch, open drain, low when the magnet is near) ---
-    "J4":  ("Connector_Generic:Conn_01x03", "CLAP +5V GND OUT",
-            "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", "hand", (388.62, 200.66)),
+    # --- Clapper sensor: Hall switch on the board, at the top edge. Omnipolar, open drain,
+    #     output low while a magnet (either pole) faces the top of the package. ----------------
+    "U2":  ("Sensor_Magnetic:DRV5033FAxDBZ", "DRV5033FAQDBZR",
+            "Package_TO_SOT_SMD:SOT-23", "JLC", (373.38, 203.2)),
     "R9":  ("Device:R", "10k", R0805, "JLC", (350.52, 187.96)),
-    "R10": ("Device:R", "1k", R0805, "JLC", (350.52, 218.44)),
-    "C5":  ("Device:C", "100nF", C0805, "JLC", (363.22, 223.52)),
+    "C5":  ("Device:C", "100nF", C0805, "JLC", (350.52, 223.52)),
     # --- Test points, mounting -------------------------------------------------------------
     "TP1": ("Connector:TestPoint", "+5V", "TestPoint:TestPoint_Pad_D1.5mm", "none", (264.16, 218.44)),
     "TP2": ("Connector:TestPoint", "REF", "TestPoint:TestPoint_Pad_D1.5mm", "none", (281.94, 218.44)),
@@ -72,11 +73,11 @@ NETS = {
     "VBUS":     [("J2", "A9"), ("J2", "B9"), ("F1", "1")],
     "+5V":      [("F1", "2"), ("A1", "27"), ("U1", "8"), ("R1", "1"), ("R5", "1"), ("C3", "1"),
                  ("C4", "1"), ("D1", "2"), ("RV1", "1"), ("J3", "1"), ("TP1", "1"),
-                 ("J4", "1"), ("R9", "1")],
+                 ("U2", "1"), ("R9", "1"), ("C5", "1")],
     "GND":      [("J2", "A12"), ("J2", "B12"), ("J2", "SH"), ("R7", "2"), ("R8", "2"), ("J1", "S"),
                  ("U1", "4"), ("U1", "5"), ("U1", "6"), ("R2", "2"), ("C2", "2"), ("C3", "2"),
                  ("C4", "2"), ("D1", "1"), ("RV1", "3"), ("A1", "4"), ("A1", "29"), ("J3", "2"),
-                 ("TP5", "1"), ("J4", "2"), ("C5", "2")],
+                 ("TP5", "1"), ("U2", "3"), ("C5", "2")],
     "CC1":      [("J2", "A5"), ("R7", "1")],
     "CC2":      [("J2", "B5"), ("R8", "1")],
     "TC_SEL":   [("JP1", "2"), ("R6", "1")],
@@ -90,8 +91,7 @@ NETS = {
     "DISP_CLK": [("A1", "16"), ("J3", "5")],
     "DISP_CS":  [("A1", "13"), ("J3", "4")],
     "BRIGHT":   [("RV1", "2"), ("A1", "19")],
-    "HALL":     [("J4", "3"), ("R9", "2"), ("R10", "1")],   # pull-up at the connector, cable side
-    "CLAP":     [("R10", "2"), ("C5", "1"), ("A1", "5")],     # A1 pad 5 = D2 (INT0); R10 + C5 = filter/ESD
+    "CLAP":     [("U2", "2"), ("R9", "2"), ("A1", "5")],      # A1 pad 5 = D2 (INT0)
 
 }
 
@@ -110,7 +110,7 @@ LCSC = {
     "R1": "C17414", "R2": "C17414", "R5": "C17414",   # 10k 1% 0805 UNI-ROYAL           Basic
     "R3": "C149504",                                 # 100k 1% 0805 UNI-ROYAL          Basic
     "R4": "C26113",                                  # 2.2M 1% 0805 UNI-ROYAL          Preferred
-    "R6": "C17513", "R10": "C17513",                 # 1k 1% 0805 UNI-ROYAL            Basic
+    "R6": "C17513",                                  # 1k 1% 0805 UNI-ROYAL            Basic
     "R9": "C17414",                                  # 10k 1% 0805 UNI-ROYAL           Basic
     "R7": "C27834", "R8": "C27834",                  # 5.1k 1% 0805 UNI-ROYAL          Basic
     "C1": "C28323",                                  # 1uF 50V X7R 0805 Samsung        Basic
@@ -119,5 +119,6 @@ LCSC = {
     "D1": "C2500",                                   # BAV99,215 Nexperia SOT-23       Basic
     "U1": "C7955",                                   # LM393DR2G onsemi SOIC-8         Basic
     "F1": "C883133",                                 # BSMD1206-150-16V, 1.5A hold     Extended
+    "U2": "C2869057",                                # DRV5033FAQDBZR TI SOT-23        Extended
     "J2": "C3151650",                                # GCT USB4125-GF-A                Extended (low stock)
 }
